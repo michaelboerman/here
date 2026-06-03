@@ -4,6 +4,8 @@
 ![License](https://img.shields.io/pypi/l/here)
 ![Python versions](https://img.shields.io/pypi/pyversions/here)
 
+![here logo](logo_here.png)
+
 A Python package that makes file paths easy and reproducible. Stop hardcoding paths and working directory headaches — use relative paths that work anywhere.
 
 ## Tutorials
