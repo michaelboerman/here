@@ -29,9 +29,12 @@ def get_calling_script_file_path(print_debug_info=False):
         for frame in stack:
             print(f"  Frame: {frame.function}, File: {frame.filename}")
 
-    # Find the first frame that is not part of the Python system or site-packages
+    package_file = str(Path(__file__).resolve())
+
+    # Find the first frame outside this package and installed dependencies.
     for frame in stack:
-        if "site-packages" not in frame.filename and "python" not in frame.filename:
+        frame_file = str(Path(frame.filename).resolve())
+        if frame_file != package_file and "site-packages" not in frame.filename:
             if print_debug_info:
                 print(f"Debug Info: Found calling script: {frame.filename}")
             return str(Path(frame.filename).resolve().parent)
@@ -46,7 +49,7 @@ def get_calling_script_file_path(print_debug_info=False):
 
 def here(path="", print_debug_info=False):
     """
-    Resolves a given path relative to the root directory.
+    Resolve a path relative to the calling script directory.
 
     Args:
         path (str): A string representing the relative path to resolve.

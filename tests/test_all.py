@@ -1,50 +1,59 @@
 import unittest
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock, patch
 
-from src.here import get_file_working_directory, here
+from here import get_calling_script_file_path, here
 
 
 class TestHereFunctions(unittest.TestCase):
-    @patch("src.here.get_ipython")
-    def test_get_file_working_directory_jupyter(self, mock_get_ipython):
+    @patch("here.here.get_ipython")
+    def test_get_calling_script_file_path_jupyter(self, mock_get_ipython):
         mock_get_ipython.return_value = MagicMock(config=True)
-        expected = Path.cwd()
-        self.assertEqual(get_file_working_directory(), expected)
+        self.assertEqual(get_calling_script_file_path(), str(Path.cwd()))
 
-    @patch("src.here.__file__", "dummy_path")
-    def test_get_file_working_directory_script(self):
-        expected = Path(__file__).resolve().parent.parent
-        self.assertEqual(get_file_working_directory(), expected)
+    @patch("here.here.inspect.stack")
+    @patch("here.here.get_ipython")
+    def test_get_calling_script_file_path_script(self, mock_get_ipython, mock_stack):
+        mock_get_ipython.return_value = None
+        mock_stack.return_value = [
+            SimpleNamespace(function="get_calling_script_file_path", filename="here/here.py"),
+            SimpleNamespace(function="here", filename="here/here.py"),
+            SimpleNamespace(function="main", filename="/tmp/my_project/scripts/main.py"),
+        ]
 
-    @patch("src.here.__file__", new_callable=lambda: NameError)
-    def test_get_file_working_directory_interactive(self, mock_name_error):
-        expected = Path.cwd()
-        self.assertEqual(get_file_working_directory(), expected)
+        self.assertEqual(
+            get_calling_script_file_path(),
+            str(Path("/tmp/my_project/scripts")),
+        )
+
+    @patch("here.here.inspect.stack")
+    @patch("here.here.get_ipython")
+    def test_get_calling_script_file_path_interactive(self, mock_get_ipython, mock_stack):
+        mock_get_ipython.return_value = None
+        mock_stack.return_value = []
+        self.assertEqual(get_calling_script_file_path(), str(Path.cwd()))
 
     def test_here_resolve_relative_path(self):
         with patch(
-            "src.here.get_file_working_directory",
-            return_value=Path("/Users/username/my_workspace"),
+            "here.here.get_calling_script_file_path",
+            return_value="/Users/username/my_workspace",
         ):
-            expected = Path("/Users/username/my_workspace/data/output")
-            self.assertEqual(here("data/output"), expected)
+            self.assertEqual(here("data/output"), "/Users/username/my_workspace/data/output")
 
     def test_here_resolve_parent_path(self):
         with patch(
-            "src.here.get_file_working_directory",
-            return_value=Path("/Users/username/my_workspace"),
+            "here.here.get_calling_script_file_path",
+            return_value="/Users/username/my_workspace",
         ):
-            expected = Path("/Users/username/config")
-            self.assertEqual(here("../config"), expected)
+            self.assertEqual(here("../config"), "/Users/username/config")
 
     def test_here_resolve_empty_path(self):
         with patch(
-            "src.here.get_file_working_directory",
-            return_value=Path("/Users/username/my_workspace"),
+            "here.here.get_calling_script_file_path",
+            return_value="/Users/username/my_workspace",
         ):
-            expected = Path("/Users/username/my_workspace")
-            self.assertEqual(here(""), expected)
+            self.assertEqual(here(), "/Users/username/my_workspace")
 
 
 if __name__ == "__main__":

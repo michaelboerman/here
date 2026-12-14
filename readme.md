@@ -25,8 +25,9 @@ Create a simple script that uses `here()` to resolve paths relative to your scri
 ```python
 from here import here
 
-# Get the path to a data file relative to your script
-data_file = here("data/input.csv")
+# If this script is in the project's scripts/ directory,
+# get the path relative to that script directory
+data_file = here("../data/input.csv")
 
 print(data_file)
 
@@ -46,11 +47,12 @@ import pandas as pd
 # Load data relative to your notebook location
 df = pd.read_csv(here("data/inputs.csv"))
 
-# Save outputs relative to your project root
+# Save outputs relative to the notebook working directory
 df.to_csv(here("output/processed.csv"), index=False)
 ```
 
-The path will be relative to your project root, even when working interactively.
+In notebooks, `here()` resolves paths relative to the notebook process's current working directory.
+In Python scripts, it resolves paths relative to the directory containing the calling script.
 
 ---
 
@@ -73,19 +75,19 @@ my_project/
 └── results/
 ```
 
-From any script or notebook, use relative paths:
+For scripts in `scripts/`, use paths relative to that directory:
 
 ```python
 from here import here
 
-input_data = here("data/input/raw.csv")
-output_data = here("data/output/processed.csv")
-results = here("results/summary.txt")
+input_data = here("../data/input/raw.csv")
+output_data = here("../data/output/processed.csv")
+results = here("../results/summary.txt")
 ```
 
 ### Access Files from Nested Scripts
 
-If you have scripts in subdirectories, `here()` still finds the project root:
+If you have scripts in subdirectories, `here()` resolves paths relative to that script's directory:
 
 ```
 my_project/
@@ -96,13 +98,13 @@ my_project/
 │       └── helper.py
 ```
 
-In `helper.py`, you can still access project-relative paths:
+In `helper.py`, use `..` to move to the `scripts` directory or further to the project layout:
 
 ```python
 from here import here
 
-# Even nested scripts can access project files
-config_file = here("config/settings.json")
+# Relative to scripts/utils/helper.py
+config_file = here("../../config/settings.json")
 ```
 
 ### Navigate Up and Down
@@ -160,7 +162,7 @@ data_file = here("data/input.csv")
 
 When you call `here("path/to/file")`:
 
-1. `here()` inspects the call stack to find which file called it
+1. `here()` inspects the call stack to find which file called it (or uses the current working directory in notebooks and interactive shells)
 2. It determines that file's directory
 3. It resolves your relative path from there
 4. It returns the absolute path
@@ -180,7 +182,7 @@ This approach means:
 Resolves a file path relative to your script or notebook location.
 
 **Parameters:**
-- `path` (str, optional): A relative path to resolve. Use `/` as separator. Default is empty string (returns the project root).
+- `path` (str, optional): A relative path to resolve. Use `/` as separator. Default is empty string (returns the calling script directory or notebook working directory).
 - `print_debug_info` (bool, optional): If `True`, prints debug information about path resolution. Default is `False`.
 
 **Returns:**
