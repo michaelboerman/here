@@ -27,7 +27,9 @@ from here import here
 
 # Get the path to a data file relative to your script
 data_file = here("data/input.csv")
+
 print(data_file)
+
 # Output: /absolute/path/to/your/project/data/input.csv
 ```
 
@@ -42,7 +44,7 @@ from here import here
 import pandas as pd
 
 # Load data relative to your notebook location
-df = pd.read_csv(here("data/results.csv"))
+df = pd.read_csv(here("data/inputs.csv"))
 
 # Save outputs relative to your project root
 df.to_csv(here("output/processed.csv"), index=False)
